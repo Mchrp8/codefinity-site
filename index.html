@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Codefinity</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1117'/%3E%3Cpath d='M24 20L12 32l12 12' fill='none' stroke='%2358a6ff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M40 20l12 12-12 12' fill='none' stroke='%234ec9b0' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  background:#0d1117;
+  color:#e6edf3;
+  height:100vh;
+  overflow:hidden;
+}
+
+.app{display:flex;width:100%;height:100vh}
+
+.sidebar{
+  width:280px;
+  min-width:280px;
+  background:#161b22;
+  border-right:1px solid #30363d;
+  padding:26px 18px;
+  overflow:auto;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:30px;
+}
+
+.brandIcon{
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  background:linear-gradient(135deg,#58a6ff,#4ec9b0);
+  color:#07111f;
+  font-weight:900;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.brandText{font-size:22px;font-weight:800;color:#fff}
+
+.category{
+  width:100%;
+  border:none;
+  background:#21262d;
+  color:#e6edf3;
+  padding:15px 16px;
+  border-radius:12px;
+  cursor:pointer;
+  text-align:left;
+  font-size:15px;
+  margin-bottom:14px;
+  transition:.18s ease;
+}
+
+.category:hover,.category.active{background:#30363d;transform:translateX(4px)}
+
+.main{
+  flex:1;
+  height:100vh;
+  overflow-y:auto;
+  background:#0d1117;
+}
+
+.topbar{
+  height:68px;
+  border-bottom:1px solid #30363d;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  padding:0 32px;
+  position:sticky;
+  top:0;
+  background:#0d1117;
+  z-index:10;
+}
+
+.topNav{display:flex;align-items:center;gap:8px}
+
+.navItem{
+  border:none;
+  background:transparent;
+  color:#8b949e;
+  padding:9px 12px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:700;
+  transition:.18s ease;
+}
+
+.navItem:hover,.navItem.active{background:#161b22;color:#e6edf3}
+
+.search{
+  width:360px;
+  background:#161b22;
+  border:1px solid #30363d;
+  border-radius:12px;
+  padding:12px 16px;
+  color:#fff;
+  outline:none;
+}
+
+.profile{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:#161b22;
+  border:1px solid #30363d;
+  border-radius:999px;
+  padding:7px 12px 7px 7px;
+}
+
+.avatar{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#58a6ff,#4ec9b0);
+  color:#07111f;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+}
+
+.profileName{font-size:13px;font-weight:800;color:#e6edf3}
+.profilePlan{font-size:11px;color:#79c0ff;font-weight:900}
+
+.progressBar{
+  position:fixed;
+  top:68px;
+  left:280px;
+  right:0;
+  height:3px;
+  background:transparent;
+  z-index:80;
+}
+
+.progressBar::before{
+  content:"";
+  display:block;
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#58a6ff,#4ec9b0);
+  transition:width .35s ease;
+}
+
+.progressBar.loading::before{width:100%}
+
+.toast{
+  position:fixed;
+  right:28px;
+  bottom:28px;
+  background:#161b22;
+  border:1px solid #30363d;
+  color:#e6edf3;
+  padding:13px 16px;
+  border-radius:14px;
+  box-shadow:0 18px 60px rgba(0,0,0,.35);
+  transform:translateY(20px);
+  opacity:0;
+  pointer-events:none;
+  transition:.25s ease;
+  z-index:120;
+}
+
+.toast.show{transform:translateY(0);opacity:1}
+
+.content{
+  padding:44px 48px 90px;
+  max-width:1220px;
+}
+
+.docLayout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;
+  gap:34px;
+}
+
+.docMain{min-width:0}
+
+.page,.topPage{
+  display:none;
+  animation:fadeIn .18s ease both;
+}
+
+.page.active,.topPage.active{display:block}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.hero{margin-bottom:30px}
+
+.hero h1{
+  font-size:42px;
+  margin-bottom:14px;
+  letter-spacing:-1px;
+}
+
+.hero p{
+  color:#9da7b3;
+  line-height:1.7;
+  max-width:980px;
+}
+
+.metaRow{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  margin-bottom:24px;
+  flex-wrap:wrap;
+}
+
+.breadcrumb{
+  color:#8b949e;
+  font-size:14px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.breadcrumb span:last-child{color:#e6edf3}
+
+.updated{
+  color:#8b949e;
+  font-size:14px;
+  background:#161b22;
+  border:1px solid #30363d;
+  padding:8px 12px;
+  border-radius:999px;
+}
+
+.tags{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:18px 0 4px;
+}
+
+.tag{
+  background:#13233a;
+  border:1px solid #23476f;
+  color:#79c0ff;
+  padding:7px 11px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+}
+
+.codeTabs{
+  display:flex;
+  gap:8px;
+  margin-top:28px;
+}
+
+.codeTab{
+  background:#161b22;
+  border:1px solid #30363d;
+  color:#c9d1d9;
+  padding:12px 18px;
+  border-top-left-radius:12px;
+  border-top-right-radius:12px;
+  cursor:pointer;
+  font-weight:700;
+}
+
+.codeTab:hover{background:#21262d}
+
+.codeTab.active{
+  background:#1e1e1e;
+  color:#fff;
+  border-bottom-color:#1e1e1e;
+}
+
+.codeBox{
+  background:#1e1e1e;
+  border:1px solid #30363d;
+  border-radius:0 16px 16px 16px;
+  overflow:hidden;
+  box-shadow:0 22px 70px rgba(0,0,0,.35);
+}
+
+.codeHeader{
+  height:44px;
+  background:#252526;
+  border-bottom:1px solid #333;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:0 16px;
+  color:#d4d4d4;
+  font-size:13px;
+}
+
+.dot{width:12px;height:12px;border-radius:50%}
+.red{background:#ff5f56}
+.yellow{background:#ffbd2e}
+.green{background:#27c93f}
+.fileName{margin-left:4px}
+
+.copyBtn{
+  margin-left:auto;
+  border:none;
+  background:#30363d;
+  color:#e6edf3;
+  padding:8px 12px;
+  border-radius:9px;
+  cursor:pointer;
+  font-weight:700;
+  font-size:12px;
+  transition:.18s ease;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.copyBtn::before{content:"⧉";font-size:13px}
+.copyBtn.copied{background:#238636;color:white}
+.copyBtn.copied::before{content:"✓"}
+
+.codeArea{
+  margin:0;
+  background:#1e1e1e;
+  padding:30px 34px;
+  overflow:auto;
+  max-height:620px;
+  color:#d4d4d4;
+  font-size:15px;
+  line-height:1.75;
+  font-family:Consolas,"Cascadia Code","Courier New",monospace;
+  white-space:pre;
+}
+
+.kw{color:#c586c0}.fn{color:#dcdcaa}.cls{color:#4ec9b0}.str{color:#ce9178}.num{color:#b5cea8}.com{color:#6a9955}.var{color:#9cdcfe}.blue{color:#569cd6}.cyan{color:#4fc1ff}.white{color:#d4d4d4}
+
+.rightPanel{
+  position:sticky;
+  top:94px;
+  align-self:start;
+  background:#161b22;
+  border:1px solid #30363d;
+  border-radius:18px;
+  padding:18px;
+  max-height:calc(100vh - 120px);
+}
+
+.rightTitle{
+  font-size:13px;
+  color:#8b949e;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:12px;
+}
+
+.rightPanel a{
+  display:block;
+  color:#c9d1d9;
+  text-decoration:none;
+  padding:9px 0;
+  font-size:14px;
+  border-bottom:1px solid rgba(48,54,61,.6);
+}
+
+.rightPanel a:hover,.rightPanel a.active{color:#79c0ff;font-weight:800}
+
+.rightCard{
+  margin-top:18px;
+  border-radius:14px;
+  background:#0d1117;
+  border:1px solid #30363d;
+  padding:14px;
+}
+
+.rightCardTitle{font-weight:800;margin-bottom:10px}
+.statusLine{color:#9da7b3;font-size:13px;margin:8px 0}
+.statusLine span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fb950;margin-right:8px}
+
+.miniMetrics{
+  margin-top:30px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+
+.metric{
+  background:#161b22;
+  border:1px solid #30363d;
+  border-radius:16px;
+  padding:16px;
+}
+
+.metricLabel{color:#8b949e;font-size:13px;margin-bottom:8px}
+.metricValue{font-size:22px;font-weight:900;color:#e6edf3}
+
+.bestPractice{
+  margin-top:30px;
+  background:#111a27;
+  border:1px solid #23476f;
+  border-radius:18px;
+  padding:22px;
+}
+
+.bestPractice h3{margin-bottom:10px;color:#e6edf3}
+.bestPractice p{color:#9da7b3;line-height:1.7}
+
+body.navMode .docsPage{display:none!important}
+body.navMode .rightPanel{display:none}
+body.navMode .docLayout{grid-template-columns:minmax(0,1fr)}
+
+.apiGrid,.exampleGrid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+  margin:28px 0 34px;
+}
+
+.endpointCard,.exampleCard{
+  background:#161b22;
+  border:1px solid #30363d;
+  border-radius:18px;
+  padding:22px;
+}
+
+.method{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:900;
+  margin-bottom:14px;
+}
+
+.method.get{background:#112a18;color:#3fb950;border:1px solid #2ea043}
+.method.post{background:#241b11;color:#f0b72f;border:1px solid #8a6d1d}
+
+.endpoint{
+  font-family:Consolas,"Cascadia Code",monospace;
+  font-weight:900;
+  color:#e6edf3;
+  margin-bottom:10px;
+}
+
+.endpointCard p,.exampleCard p{color:#9da7b3;line-height:1.7}
+.exampleCard h3{margin-bottom:10px}
+.exampleCard span{display:inline-block;margin-top:16px;color:#79c0ff;font-size:13px;font-weight:800}
+
+.tutorialList,.communityFeed{display:grid;gap:16px;margin-top:30px}
+
+.tutorialItem,.post{
+  display:flex;
+  gap:18px;
+  align-items:flex-start;
+  background:#161b22;
+  border:1px solid #30363d;
+  border-radius:18px;
+  padding:20px;
+}
+
+.lessonNumber,.postAvatar{
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  background:#0d1117;
+  border:1px solid #30363d;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#79c0ff;
+  font-weight:900;
+}
+
+.tutorialItem h3,.post h3{margin-bottom:8px}
+.tutorialItem p,.post p{color:#9da7b3;line-height:1.6}
+
+.searchResultHidden{display:none!important}
+
+@media(max-width:1050px){
+  .docLayout{grid-template-columns:1fr}
+  .rightPanel{display:none}
+  .topNav{display:none}
+  .apiGrid,.exampleGrid,.miniMetrics{grid-template-columns:1fr}
+}
+
+.actionRow{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:22px 0 26px;
+  flex-wrap:wrap;
+}
+
+.downloadBtn{
+  border:none;
+  background:#238636;
+  color:#fff;
+  padding:11px 15px;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:800;
+  transition:.18s ease;
+}
+
+.downloadBtn:hover{
+  background:#2ea043;
+  transform:translateY(-1px);
+}
+
+.statsPill{
+  background:#161b22;
+  border:1px solid #30363d;
+  color:#9da7b3;
+  padding:10px 13px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+}
+
+.statsPill strong{
+  color:#e6edf3;
+}
+
+.downloadCard{
+  margin-top:24px;
+  background:#161b22;
+  border:1px solid #30363d;
+  border-radius:18px;
+  padding:20px;
+}
+
+.downloadCard h3{
+  margin-bottom:8px;
+}
+
+.downloadCard p{
+  color:#9da7b3;
+  line-height:1.7;
+  margin-bottom:14px;
+}
+
+</style>
+</head>
+
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brandIcon">&lt;/&gt;</div>
+      <div class="brandText">Codefinity</div>
+    </div>
+
+    <button class="category active" data-page="python">🐍 Python</button>
+    <button class="category" data-page="javascript">⚡ JavaScript</button>
+    <button class="category" data-page="performance">🚀 Performance</button>
+    <button class="category" data-page="database">▣ Database</button>
+    <button class="category" data-page="security">🔒 Security</button>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="topbar">
+      <nav class="topNav">
+        <button class="navItem active" data-nav="Docs">Docs</button>
+        <button class="navItem" data-nav="API">API</button>
+        <button class="navItem" data-nav="Tutorials">Tutorials</button>
+        <button class="navItem" data-nav="Examples">Examples</button>
+        <button class="navItem" data-nav="Community">Community</button>
+      </nav>
+
+      <input class="search" id="docSearch" placeholder="Search documentation..." />
+
+      <div class="profile">
+        <div class="avatar">M</div>
+        <div>
+          <div class="profileName">Mathis P.</div>
+          <div class="profilePlan">PRO</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="progressBar" id="progressBar"></div>
+    <div class="toast" id="toast">✓ Build completed</div>
+
+    <div class="content docLayout">
+      <div class="docMain">
+
+        <section id="apiTopPage" class="topPage">
+          <div class="metaRow">
+            <div class="breadcrumb"><span>Codefinity</span><span>›</span><span>API</span><span>›</span><span>Reference</span></div>
+            <div class="updated">Updated 2 days ago</div>
+          </div>
+          <div class="tags"><span class="tag">REST API</span><span class="tag">Authentication</span><span class="tag">Endpoints</span></div>
+          <div class="hero"><h1>API Reference</h1><p>Use the Codefinity API to fetch documentation entries, run examples, and synchronize code snippets across environments.</p></div>
+          <div class="actionRow"><button class="downloadBtn" data-download="api-starter-kit.zip">Download example</button><div class="statsPill"><strong>21.5k</strong> views</div><div class="statsPill"><strong>2.3k</strong> saves</div></div>
+          <div class="apiGrid">
+            <div class="endpointCard"><div class="method get">GET</div><div class="endpoint">/v1/articles</div><p>Retrieve documentation articles with optional filtering and pagination.</p></div>
+            <div class="endpointCard"><div class="method post">POST</div><div class="endpoint">/v1/snippets/run</div><p>Execute a code snippet in an isolated runtime container.</p></div>
+            <div class="endpointCard"><div class="method get">GET</div><div class="endpoint">/v1/projects/{id}</div><p>Load project metadata, language settings, and available examples.</p></div>
+          </div>
+          <div class="codeBox">
+            <div class="codeHeader"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div><span class="fileName">api-request.js</span><button class="copyBtn">Copy code</button></div>
+            <pre class="codeArea"><span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">"https://api.codefinity.dev/v1/articles"</span>, {
+  headers: {
+    <span class="str">"Authorization"</span>: <span class="str">"Bearer YOUR_TOKEN"</span>,
+    <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>
+  }
+});
+
+<span class="kw">const</span> articles = <span class="kw">await</span> response.json();
+
+console.log(articles);</pre>
+          </div>
+        </section>
+
+        <section id="tutorialsTopPage" class="topPage">
+          <div class="metaRow"><div class="breadcrumb"><span>Codefinity</span><span>›</span><span>Tutorials</span><span>›</span><span>Learning paths</span></div><div class="updated">Updated 1 day ago</div></div>
+          <div class="tags"><span class="tag">Guides</span><span class="tag">Python</span><span class="tag">Projects</span></div>
+          <div class="hero"><h1>Tutorials</h1><p>Follow structured guides to build clean backend modules, test performance, and deploy production-ready code.</p></div>
+          <div class="actionRow"><button class="downloadBtn" data-download="tutorial-files.zip">Download example</button><div class="statsPill"><strong>32.1k</strong> views</div><div class="statsPill"><strong>4.8k</strong> saves</div></div>
+          <div class="tutorialList">
+            <div class="tutorialItem"><div class="lessonNumber">01</div><div><h3>Build a Python analytics module</h3><p>Create a data pipeline with validation, reporting, and export features.</p></div></div>
+            <div class="tutorialItem"><div class="lessonNumber">02</div><div><h3>Optimize loops and generators</h3><p>Compare classic loops, comprehensions, and generator-based processing.</p></div></div>
+            <div class="tutorialItem"><div class="lessonNumber">03</div><div><h3>Benchmark a backend service</h3><p>Measure execution time and memory usage with repeatable tests.</p></div></div>
+          </div>
+        </section>
+
+        <section id="examplesTopPage" class="topPage">
+          <div class="metaRow"><div class="breadcrumb"><span>Codefinity</span><span>›</span><span>Examples</span><span>›</span><span>Projects</span></div><div class="updated">Updated 4 days ago</div></div>
+          <div class="tags"><span class="tag">Examples</span><span class="tag">Backend</span><span class="tag">Database</span></div>
+          <div class="hero"><h1>Project Examples</h1><p>Explore realistic examples used in backend services, dashboards, data tools, and API systems.</p></div>
+          <div class="actionRow"><button class="downloadBtn" data-download="project-examples.zip">Download example</button><div class="statsPill"><strong>17.9k</strong> views</div><div class="statsPill"><strong>1.9k</strong> saves</div></div>
+          <div class="exampleGrid">
+            <div class="exampleCard"><h3>Data dashboard</h3><p>Process JSON metrics and render summarized performance indicators.</p><span>Python · API · Charts</span></div>
+            <div class="exampleCard"><h3>Authentication service</h3><p>Build sessions, validate permissions, and protect private routes.</p><span>JavaScript · Security</span></div>
+            <div class="exampleCard"><h3>Query optimizer</h3><p>Analyze SQL query patterns and suggest better indexes.</p><span>SQL · Database</span></div>
+          </div>
+        </section>
+
+        <section id="communityTopPage" class="topPage">
+          <div class="metaRow"><div class="breadcrumb"><span>Codefinity</span><span>›</span><span>Community</span><span>›</span><span>Discussions</span></div><div class="updated">Live</div></div>
+          <div class="tags"><span class="tag">Forum</span><span class="tag">Questions</span><span class="tag">Releases</span></div>
+          <div class="hero"><h1>Community Discussions</h1><p>Read developer discussions about optimization, debugging, deployment, and architecture decisions.</p></div>
+          <div class="actionRow"><button class="downloadBtn" data-download="community-resources.zip">Download resources</button><div class="statsPill"><strong>6.2k</strong> views</div><div class="statsPill"><strong>319</strong> saves</div></div>
+          <div class="communityFeed">
+            <div class="post"><div class="postAvatar">A</div><div><h3>How do you profile Python scripts in production?</h3><p>12 replies · Last answer 18 minutes ago</p></div></div>
+            <div class="post"><div class="postAvatar">N</div><div><h3>Best caching strategy for repeated API calls?</h3><p>8 replies · Updated today</p></div></div>
+            <div class="post"><div class="postAvatar">K</div><div><h3>Benchmark results: generators vs list comprehensions</h3><p>24 replies · Trending</p></div></div>
+          </div>
+        </section>
+
+        <section id="python" class="page docsPage active">
+          <div class="metaRow"><div class="breadcrumb"><span>Docs</span><span>›</span><span>Python</span><span>›</span><span>Optimization</span></div><div class="updated">Updated 2 days ago</div></div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">Backend</span><span class="tag">Performance</span></div>
+          <div class="hero"><h1>Advanced Python Optimization</h1><p>Learn how to structure Python programs, optimize data processing, and build readable production-ready modules.</p></div>
+          <div class="actionRow"><button class="downloadBtn" data-download="python-example.zip">Download example</button><div class="statsPill"><strong>12.4k</strong> views</div><div class="statsPill"><strong>842</strong> saves</div></div>
+          <div class="codeTabs"><button class="codeTab active" data-code="pyMain">main.py</button><button class="codeTab" data-code="pyPerformance">performance.py</button><button class="codeTab" data-code="pyConfig">config.json</button></div>
+          <div class="codeBox"><div class="codeHeader"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div><span class="fileName">main.py</span><button class="copyBtn">Copy code</button></div><pre class="codeArea" id="pythonCode"></pre></div>
+          <div class="miniMetrics jump-benchmark"><div class="metric"><div class="metricLabel">Execution</div><div class="metricValue">0.42s</div></div><div class="metric"><div class="metricLabel">Memory</div><div class="metricValue">128MB</div></div><div class="metric"><div class="metricLabel">Score</div><div class="metricValue">98%</div></div></div>
+          <div class="bestPractice jump-best"><h3>Best practice</h3><p>Keep data processing separated from display logic. This makes the module easier to test, maintain, and reuse in production projects.</p></div>
+        </section>
+
+        <section id="javascript" class="page docsPage">
+          <div class="metaRow"><div class="breadcrumb"><span>Docs</span><span>›</span><span>JavaScript</span><span>›</span><span>Runtime</span></div><div class="updated">Updated 2 days ago</div></div>
+          <div class="tags"><span class="tag">JavaScript</span><span class="tag">Frontend</span><span class="tag">Async</span></div>
+          <div class="hero"><h1>JavaScript Runtime Guide</h1><p>Explore asynchronous workflows, reusable helpers, and API-oriented architecture for modern web applications.</p></div>
+          <div class="actionRow"><button class="downloadBtn" data-download="javascript-runtime.zip">Download example</button><div class="statsPill"><strong>9.8k</strong> views</div><div class="statsPill"><strong>611</strong> saves</div></div>
+          <div class="codeTabs"><button class="codeTab active" data-code="jsApp">app.js</button><button class="codeTab" data-code="jsUtils">utils.js</button><button class="codeTab" data-code="jsApi">api.js</button></div>
+          <div class="codeBox"><div class="codeHeader"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div><span class="fileName">app.js</span><button class="copyBtn">Copy code</button></div><pre class="codeArea" id="javascriptCode"></pre></div>
+          <div class="miniMetrics jump-benchmark"><div class="metric"><div class="metricLabel">Async tasks</div><div class="metricValue">4</div></div><div class="metric"><div class="metricLabel">Latency</div><div class="metricValue">300ms</div></div><div class="metric"><div class="metricLabel">Status</div><div class="metricValue">OK</div></div></div>
+          <div class="bestPractice jump-best"><h3>Best practice</h3><p>Use clear async functions and centralized request helpers to keep API calls predictable and easier to debug.</p></div>
+        </section>
+
+        <section id="performance" class="page docsPage">
+          <div class="metaRow"><div class="breadcrumb"><span>Docs</span><span>›</span><span>Performance</span><span>›</span><span>Profiling</span></div><div class="updated">Updated 2 days ago</div></div>
+          <div class="tags"><span class="tag">Benchmark</span><span class="tag">Profiling</span><span class="tag">Optimization</span></div>
+          <div class="hero"><h1>Performance Profiling</h1><p>Measure, compare, and improve execution time using simple benchmarks and profiling tools.</p></div>
+          <div class="actionRow"><button class="downloadBtn" data-download="performance-profiler.zip">Download example</button><div class="statsPill"><strong>15.2k</strong> views</div><div class="statsPill"><strong>1.1k</strong> saves</div></div>
+          <div class="codeTabs"><button class="codeTab active" data-code="benchPy">benchmark.py</button><button class="codeTab" data-code="profilerPy">profiler.py</button><button class="codeTab" data-code="reportPy">report.py</button></div>
+          <div class="codeBox"><div class="codeHeader"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div><span class="fileName">benchmark.py</span><button class="copyBtn">Copy code</button></div><pre class="codeArea" id="performanceCode"></pre></div>
+          <div class="miniMetrics jump-benchmark"><div class="metric"><div class="metricLabel">Runs</div><div class="metricValue">15k</div></div><div class="metric"><div class="metricLabel">Average</div><div class="metricValue">0.08ms</div></div><div class="metric"><div class="metricLabel">Profile</div><div class="metricValue">Clean</div></div></div>
+          <div class="bestPractice jump-best"><h3>Best practice</h3><p>Always benchmark before optimizing. Measuring first prevents unnecessary changes and helps identify real bottlenecks.</p></div>
+        </section>
+
+        <section id="database" class="page docsPage">
+          <div class="metaRow"><div class="breadcrumb"><span>Docs</span><span>›</span><span>Database</span><span>›</span><span>Scaling</span></div><div class="updated">Updated 2 days ago</div></div>
+          <div class="tags"><span class="tag">SQL</span><span class="tag">Cache</span><span class="tag">Backend</span></div>
+          <div class="hero"><h1>Database Scaling</h1><p>Design clean queries, cache repeated reads, and organize schema validation for scalable services.</p></div>
+          <div class="actionRow"><button class="downloadBtn" data-download="database-cache.zip">Download example</button><div class="statsPill"><strong>8.3k</strong> views</div><div class="statsPill"><strong>497</strong> saves</div></div>
+          <div class="codeTabs"><button class="codeTab active" data-code="sqlQueries">queries.sql</button><button class="codeTab" data-code="cacheJs">cache.js</button><button class="codeTab" data-code="schemaPy">schema.py</button></div>
+          <div class="codeBox"><div class="codeHeader"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div><span class="fileName">queries.sql</span><button class="copyBtn">Copy code</button></div><pre class="codeArea" id="databaseCode"></pre></div>
+          <div class="miniMetrics jump-benchmark"><div class="metric"><div class="metricLabel">Queries</div><div class="metricValue">20</div></div><div class="metric"><div class="metricLabel">Cache hit</div><div class="metricValue">91%</div></div><div class="metric"><div class="metricLabel">Indexes</div><div class="metricValue">6</div></div></div>
+          <div class="bestPractice jump-best"><h3>Best practice</h3><p>Index columns used in joins, filters, and sorting. This reduces query cost when datasets become larger.</p></div>
+        </section>
+
+        <section id="security" class="page docsPage">
+          <div class="metaRow"><div class="breadcrumb"><span>Docs</span><span>›</span><span>Security</span><span>›</span><span>Validation</span></div><div class="updated">Updated 2 days ago</div></div>
+          <div class="tags"><span class="tag">Security</span><span class="tag">Authentication</span><span class="tag">Validation</span></div>
+          <div class="hero"><h1>Security Practices</h1><p>Protect applications with validation, session checks, and defensive data handling.</p></div>
+          <div class="actionRow"><button class="downloadBtn" data-download="security-validation.zip">Download example</button><div class="statsPill"><strong>18.7k</strong> views</div><div class="statsPill"><strong>1.4k</strong> saves</div></div>
+          <div class="codeTabs"><button class="codeTab active" data-code="securityPy">security.py</button><button class="codeTab" data-code="authJs">auth.js</button><button class="codeTab" data-code="rulesJson">rules.json</button></div>
+          <div class="codeBox"><div class="codeHeader"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div><span class="fileName">security.py</span><button class="copyBtn">Copy code</button></div><pre class="codeArea" id="securityCode"></pre></div>
+          <div class="miniMetrics jump-benchmark"><div class="metric"><div class="metricLabel">Rules</div><div class="metricValue">12</div></div><div class="metric"><div class="metricLabel">Headers</div><div class="metricValue">Active</div></div><div class="metric"><div class="metricLabel">Session</div><div class="metricValue">Safe</div></div></div>
+          <div class="bestPractice jump-best"><h3>Best practice</h3><p>Validate and sanitize all user inputs before processing them. Never trust data coming directly from the client.</p></div>
+        </section>
+
+      </div>
+
+      <aside class="rightPanel">
+        <div class="rightTitle">On this page</div>
+        <a href="#" data-jump="overview">Overview</a>
+        <a href="#" data-jump="examples">Examples</a>
+        <a href="#" data-jump="benchmark">Benchmark</a>
+        <a href="#" data-jump="best">Best practices</a>
+
+        <div class="rightCard">
+          <div class="rightCardTitle">Status</div>
+          <div class="statusLine"><span></span> Documentation ready</div>
+          <div class="statusLine"><span></span> Syntax loaded</div>
+          <div class="statusLine"><span></span> Cache enabled</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script src="Codefinity.js"></script>
+</body>
+</html>
